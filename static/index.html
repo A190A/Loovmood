@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Glance</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#8b5cf6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+</head>
+<body>
+<div id="app">
+
+<!-- AUTH -->
+<div id="auth-screen"><div class="auth-container">
+<div class="auth-logo">👀</div><h1>Glance</h1><p class="sub">Un regard, une rencontre</p>
+<div class="tabs">
+<button class="tab active" onclick="tab('login')">Connexion</button>
+<button class="tab" onclick="tab('register')">Inscription</button>
+<button class="tab" onclick="tab('forgot')">Oublié</button>
+</div>
+<form id="login-form" class="form" onsubmit="doLogin(event)">
+<input id="l-user" placeholder="Pseudo" required>
+<input id="l-pass" type="password" placeholder="Mot de passe" required>
+<button>Se connecter</button></form>
+<form id="register-form" class="form hidden" onsubmit="doRegister(event)">
+<input id="r-user" placeholder="Pseudo" required>
+<input id="r-pass" type="password" placeholder="Mot de passe" required>
+<input id="r-email" placeholder="Email">
+<input id="r-secret-q" placeholder="Question secrète">
+<input id="r-secret-a" placeholder="Réponse">
+<input id="r-age" type="number" placeholder="Âge" min="18" required>
+<select id="r-gender" required><option value="">Genre</option><option value="homme">Homme</option><option value="femme">Femme</option><option value="autre">Autre</option></select>
+<select id="r-orientation" required><option value="">Intéressé(e) par</option><option value="homme">Homme</option><option value="femme">Femme</option><option value="les_deux">Les deux</option></select>
+<label class="file-label">📷 Photo de profil (obligatoire)<input id="r-photo" type="file" accept="image/*,video/*" required></label>
+<button>Créer mon compte</button></form>
+<form id="forgot-form" class="form hidden" onsubmit="forgotPassword(event)">
+<input id="f-user" placeholder="Pseudo" required><button>Question secrète</button></form>
+<div id="forgot-reset" class="hidden">
+<p id="forgot-question" style="color:#c084fc;margin:.5rem 0"></p>
+<input id="f-answer" placeholder="Votre réponse" required>
+<input id="f-new-pass" type="password" placeholder="Nouveau mot de passe" required>
+<button onclick="resetPassword()">Réinitialiser</button></div>
+<div id="error" class="error hidden"></div>
+</div></div>
+
+<!-- MAIN -->
+<div id="main-screen" class="screen hidden">
+<div id="sidebar-left" class="sidebar">
+<div class="sidebar-header"><img id="sidebar-avatar" src="" onclick="showPage('profile')"><div><strong id="sidebar-name"></strong><p id="sidebar-badge" class="badge"></p></div></div>
+<nav class="sidebar-nav">
+<button onclick="showPage('feed-main')" class="nav-link active">🏠 Accueil</button>
+<button onclick="showPage('discover')" class="nav-link">🔍 Explorer</button>
+<button onclick="showPage('matches')" class="nav-link">💜 Matchs</button>
+<button onclick="showPage('stories-page')" class="nav-link">📸 Stories</button>
+<button onclick="showPage('groups')" class="nav-link">👥 Groupes</button>
+<button onclick="showPage('settings')" class="nav-link">⚙️ Paramètres</button>
+<button onclick="toggleTheme()" class="nav-link">🌓 Thème</button>
+</nav>
+<div class="sidebar-footer"><p>Glance v4 © 2026</p></div>
+</div>
+<div id="overlay" class="hidden" onclick="closeSidebar()"></div>
+
+<div id="main-area">
+<header>
+<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<span class="logo">👀 Glance</span>
+<div class="header-actions">
+<input id="search-input" placeholder="🔍 Rechercher..." oninput="loadDiscover()">
+<button class="icon-btn notif-btn" onclick="showPage('notifications')">🔔<span id="notif-badge" class="notif-badge hidden">0</span></button>
+</div>
+</header>
+<main>
+
+<!-- FEED -->
+<div id="page-feed-main" class="page">
+<div class="create-post-box" onclick="showPage('new-post')">
+<img id="feed-avatar" src="" style="width:40px;height:40px;border-radius:50%;object-fit:cover">
+<span style="color:#71717a">Quoi de neuf ?</span>
+<button class="btn-outline" style="margin-left:auto">Publier</button>
+</div>
+<div id="feed-list"></div>
+</div>
+
+<!-- PROFIL -->
+<div id="page-profile" class="page hidden">
+<div class="profile-header-card"><div class="profile-cover-photo"></div>
+<img id="prof-pic" src="" onclick="openFullscreen(this.src)"><div class="profile-info-section">
+<h2 id="prof-name"></h2><span id="prof-badge-display" class="badge"></span>
+<p id="prof-bio"></p>
+<div class="profile-details-grid">
+<div class="detail-item"><span>📍</span><span id="prof-city-display"></span></div>
+<div class="detail-item"><span>🎂</span><span id="prof-age-gender"></span></div>
+<div class="detail-item"><span>💜</span><span id="prof-orientation"></span></div>
+<div class="detail-item"><span id="prof-status-dot"></span><span id="prof-status"></span></div>
+</div>
+<div class="profile-interests" id="prof-interests"></div>
+<div class="profile-actions">
+<button class="btn-outline" onclick="showEditProfile()">Modifier</button>
+<button class="btn-outline" onclick="showPage('travel')">📍 Voyage</button>
+<button class="btn-outline" onclick="showPage('quiz')">❓ Quiz</button>
+<button class="btn-outline" onclick="checkBadges()">🏅 Badges</button>
+<button class="btn-outline" onclick="showPage('my-content')">📷 Mes contenus</button>
+</div></div></div></div>
+
+<!-- MY CONTENT -->
+<div id="page-my-content" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('profile')">←</button><h3>Mes contenus</h3></div>
+<div class="tabs"><button class="tab active" onclick="myContentTab('posts')">Posts</button><button class="tab" onclick="myContentTab('stories')">Stories</button></div>
+<div id="my-posts-list"></div><div id="my-stories-list" class="hidden"></div></div>
+
+<!-- EXPLORE -->
+<div id="page-discover" class="page hidden"><div class="tabs"><button class="tab active" onclick="discoverTab('discover')">Profils</button><button class="tab" onclick="discoverTab('posts')">Posts</button><button class="tab" onclick="discoverTab('top')">Top</button></div><div id="discover-sub-profiles"><div id="discover-list"></div></div><div id="discover-sub-posts" class="hidden"><div id="posts-list"></div></div><div id="discover-sub-top" class="hidden"><div id="top-list"></div></div></div>
+
+<!-- STORIES -->
+<div id="page-stories-page" class="page hidden"><div class="stories-header"><h3>Stories</h3><button class="btn-outline" onclick="showPage('story-create')">+ Créer</button></div><div class="stories-row" id="all-stories-list"></div><button class="btn-outline" onclick="loadMyStoriesPage()">📸 Mes stories</button></div>
+
+<!-- MATCHS -->
+<div id="page-matches" class="page hidden"><h3>💜 Vos Matchs</h3><div id="matches-list"></div></div>
+
+<!-- NOTIFICATIONS -->
+<div id="page-notifications" class="page hidden"><h3>🔔 Notifications</h3><div id="notifications-list"></div></div>
+
+<!-- SETTINGS -->
+<div id="page-settings" class="page hidden"><h3>⚙️ Paramètres</h3><div class="settings-list">
+<button class="settings-item" onclick="showEditProfile()">👤 Modifier profil</button>
+<button class="settings-item" onclick="showPage('travel')">📍 Mode voyage</button>
+<button class="settings-item" onclick="showPage('quiz')">❓ Quiz compatibilité</button>
+<button class="settings-item" onclick="checkBadges()">🏅 Badges</button>
+<button class="settings-item" onclick="toggleTheme()">🌓 Changer thème</button>
+<button class="settings-item" onclick="showPage('blocked')">🚫 Utilisateurs bloqués</button>
+<button class="settings-item" onclick="deleteAccount()" style="color:#ef4444">⚠️ Supprimer mon compte</button>
+</div></div>
+
+<!-- EDIT, TRAVEL, QUIZ, GROUPS, POST, STORY CREATE, CHAT, PUBLIC, BLOCKED -->
+<div id="page-edit" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('profile')">←</button><h3>Modifier</h3></div><form onsubmit="saveProfile(event)" enctype="multipart/form-data"><input id="e-bio" placeholder="Bio"><input id="e-interests" placeholder="Intérêts"><input id="e-age" type="number" placeholder="Âge"><input id="e-email" placeholder="Email"><input id="e-secret-q" placeholder="Question secrète"><input id="e-secret-a" placeholder="Réponse"><select id="e-gender"><option value="">Genre</option><option value="homme">Homme</option><option value="femme">Femme</option><option value="autre">Autre</option></select><select id="e-orientation"><option value="">Intéressé(e) par</option><option value="homme">Homme</option><option value="femme">Femme</option><option value="les_deux">Les deux</option></select><h4>Recherche</h4><div class="row"><input id="e-pref-age-min" type="number" placeholder="Âge min"><input id="e-pref-age-max" type="number" placeholder="Âge max"></div><select id="e-pref-gender"><option value="">Genre recherché</option><option value="homme">Homme</option><option value="femme">Femme</option><option value="les_deux">Les deux</option></select><label class="file-label">📷 Photo<input id="e-photo" type="file" accept="image/*"></label><button>Enregistrer</button></form></div>
+<div id="page-travel" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('profile')">←</button><h3>📍 Voyage</h3></div><form onsubmit="setTravel(event)"><input id="t-city" placeholder="Ville"><button>Enregistrer</button></form><div id="travels-list"></div></div>
+<div id="page-quiz" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('profile')">←</button><h3>❓ Quiz</h3></div><form onsubmit="saveQuiz(event)"><input id="q1" placeholder="Film préféré"><input id="q2" placeholder="Plage ou montagne ?"><input id="q3" placeholder="Thé ou café ?"><input id="q4" placeholder="Chien ou chat ?"><input id="q5" placeholder="Sucré ou salé ?"><button>Enregistrer</button></form></div>
+<div id="page-groups" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('profile')">←</button><h3>👥 Groupes</h3></div><form onsubmit="createGroup(event)"><input id="g-name" placeholder="Nom du groupe"><button>Créer</button></form></div>
+<div id="page-new-post" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('feed-main')">←</button><h3>Créer une publication</h3></div><div class="create-post-full"><img id="post-preview-avatar" src="" style="width:45px;height:45px;border-radius:50%;object-fit:cover"><strong id="post-preview-name"></strong></div><form onsubmit="createPost(event)" enctype="multipart/form-data"><textarea id="post-caption" placeholder="Quoi de neuf ?" rows="3" style="width:100%;background:transparent;border:none;color:#fff;font-size:1rem;resize:none;padding:.5rem"></textarea><div class="post-options"><label class="post-option">📷 Photo<input id="post-photo" type="file" accept="image/*" required style="display:none"></label></div><button>Publier</button></form></div>
+<div id="page-story-create" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('stories-page')">←</button><h3>Créer une story</h3></div><form onsubmit="postStory(event)" enctype="multipart/form-data"><label class="file-label">📷 Photo/Vidéo<input id="story-photo" type="file" accept="image/*,video/*" required></label><button>Publier (24h)</button></form></div>
+<div id="page-public-profile" class="page hidden"><div class="profile-header-card"><div class="profile-cover-photo"></div><img id="pub-pic" src="" onclick="openFullscreen(this.src)"><div class="profile-info-section"><h2 id="pub-name"></h2><span id="pub-badge" class="badge"></span><p id="pub-status"></p><p id="pub-city"></p><p id="pub-bio"></p><div class="profile-stats"><span id="pub-age-gender"></span><span id="pub-interests"></span></div><button class="btn-outline" onclick="showCompatibility(pubUid)">📊 Compatibilité</button><div id="compat-score"></div><button class="btn-outline" onclick="openChatFromProfile(pubUid)">💬 Message</button><button class="btn-outline" onclick="shareMusicProfile(pubUid)">🎵 Musique</button><button class="btn-outline" onclick="proposeDate(pubUid)">📅 Rencard</button><button class="btn-outline" onclick="blockUser(pubUid)">🚫 Bloquer</button><button class="btn-outline" onclick="reportUser(pubUid)">⚠️ Signaler</button></div></div><button class="back-btn" onclick="history.back()">← Retour</button></div>
+<div id="page-blocked" class="page hidden"><div class="edit-header"><button class="back-btn" onclick="showPage('settings')">←</button><h3>Utilisateurs bloqués</h3></div><div id="blocked-list"></div></div>
+
+<!-- CHAT -->
+<div id="page-chat" class="page hidden"><div class="chat-header"><button class="back-btn" onclick="closeChat()">←</button><strong id="chat-username"></strong><span id="chat-online"></span><div><button class="icon-btn" onclick="saveChat()">💾</button><button class="icon-btn" onclick="deleteChat()">🗑</button></div></div><div class="chat-games"><button onclick="gameRPS()">✊✋✌</button><button onclick="gameQuestion()">❓</button><button onclick="startVoice()" id="voice-btn">🎤</button><button onclick="promptMusic()">🎵</button><button onclick="startCall()">📹</button><button onclick="promptPoll()">📊</button><button onclick="promptTranslate()">🌐</button><button onclick="promptEphemeral()">⏳</button></div><div id="chat-messages"></div><div id="typing-indicator"></div><video id="local-video" autoplay muted style="width:100px;height:75px;border-radius:.5rem;display:none;position:fixed;bottom:80px;right:10px;z-index:200"></video><video id="remote-video" autoplay style="width:100%;max-height:300px;display:none;border-radius:.5rem;margin:.5rem 0"></video><div class="chat-input-bar"><input id="chat-input" placeholder="Message..." onkeypress="if(event.key==='Enter')sendMessage()" oninput="sendTyping()"><button onclick="sendMessage()">➤</button></div></div>
+</main></div></div></div>
+
+<!-- FULLSCREEN -->
+<div id="fullscreen-modal" class="hidden" onclick="closeFullscreen()" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:999;display:flex;align-items:center;justify-content:center">
+<video id="fullscreen-video" controls style="max-width:100%;max-height:100%;display:none"></video>
+<img id="fullscreen-img" src="" style="max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-out">
+<button onclick="closeFullscreen()" style="position:absolute;top:1rem;right:1rem;font-size:2rem;background:transparent;border:none;color:#fff">✕</button>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
